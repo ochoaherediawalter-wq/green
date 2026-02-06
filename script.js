@@ -179,6 +179,7 @@
 
     async function loadState() {
         try {
+            let loadedFromCloud = false;
             // 1. Intentar cargar desde el servidor primero
             const res = await fetch('/api/data');
             if (res.ok) {
@@ -186,19 +187,26 @@
                 if (data.users) users = data.users;
                 if (data.requests) recargaRequests = data.requests;
                 if (data.kg) kilogramos = data.kg;
+                loadedFromCloud = true;
+                console.log('✅ Datos cargados desde la nube');
             }
 
             // 2. Lógica original de localStorage (como respaldo o para sesión activa)
-            const rawUsers = localStorage.getItem(PKEY_USERS);
-            if (rawUsers) {
-                try { users = JSON.parse(rawUsers) || []; } catch(e) { users = []; console.error('Error parsing users', e); }
-                // asegurar balanceKg en cada usuario
-                users = users.map(u => Object.assign({ balanceKg: 0, balanceUsd: 0, ownedTrees: [], inventarioTierra: [], inventarioAccesorios: [], investments: [], claimedGifts: [], arbolesComprados: [] }, u));
+            // SOLO cargar de localStorage si NO se pudo cargar de la nube
+            if (!loadedFromCloud) {
+                const rawUsers = localStorage.getItem(PKEY_USERS);
+                if (rawUsers) {
+                    try { users = JSON.parse(rawUsers) || []; } catch(e) { users = []; console.error('Error parsing users', e); }
+                }
+                const rawReq = localStorage.getItem(PKEY_REQUESTS);
+                if (rawReq) { try { recargaRequests = JSON.parse(rawReq) || []; } catch(e) { recargaRequests = []; } }
+                const rawKg = localStorage.getItem(PKEY_KG);
+                if (rawKg) { try { kilogramos = parseFloat(JSON.parse(rawKg)) || kilogramos; } catch(e) { } }
             }
-            const rawReq = localStorage.getItem(PKEY_REQUESTS);
-            if (rawReq) { try { recargaRequests = JSON.parse(rawReq) || []; } catch(e) { recargaRequests = []; console.error('Error parsing requests', e); } }
-            const rawKg = localStorage.getItem(PKEY_KG);
-            if (rawKg) { try { kilogramos = parseFloat(JSON.parse(rawKg)) || kilogramos; } catch(e) { console.error('Error parsing kg', e); } }
+            
+            // Asegurar estructura de usuarios (sea de nube o local)
+            users = users.map(u => Object.assign({ balanceKg: 0, balanceUsd: 0, ownedTrees: [], inventarioTierra: [], inventarioAccesorios: [], investments: [], claimedGifts: [], arbolesComprados: [] }, u));
+
             const cur = localStorage.getItem(PKEY_CURRENT);
             
             // Re-vincular currentUser con el objeto real en el array users (que vino del servidor o local)

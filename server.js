@@ -5,7 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware para entender JSON
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 // Servir todos los archivos estáticos (html, css, js, img) de la carpeta actual
 app.use(express.static(__dirname));
@@ -97,10 +97,23 @@ app.post('/api/sync', async (req, res) => {
 
         // 2. Guardar Solicitudes Globales
         if (requests) {
+            // LÓGICA DE FUSIÓN (MERGE):
+            // 1. Obtener solicitudes actuales de la DB
+            const currentRes = await client.query("SELECT value FROM global_data WHERE key = 'requests'");
+            let currentRequests = [];
+            if (currentRes.rows.length > 0) {
+                currentRequests = currentRes.rows[0].value || [];
+            }
+            // 2. Crear un mapa combinando existentes y nuevas (las nuevas sobrescriben si tienen el mismo ID)
+            const requestMap = new Map();
+            currentRequests.forEach(r => requestMap.set(r.id, r));
+            requests.forEach(r => requestMap.set(r.id, r));
+            const mergedRequests = Array.from(requestMap.values());
+
             await client.query(`
                 INSERT INTO global_data (key, value) VALUES ('requests', $1)
                 ON CONFLICT (key) DO UPDATE SET value = $1
-            `, [JSON.stringify(requests)]);
+            `, [JSON.stringify(mergedRequests)]);
         }
 
         // 3. Guardar Kg Globales
