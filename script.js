@@ -110,6 +110,26 @@
         }
     }
 
+    // Guardar un usuario específico (para acciones de admin sobre otros usuarios)
+    async function saveSpecificUser(targetUser) {
+        if (!targetUser) return;
+        // Mismo replacer que saveState
+        const replacer = (key, value) => {
+            if (key === 'imgEl' || key === 'bubbleEls') return undefined;
+            return value;
+        };
+        try {
+            await fetch('/api/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user: targetUser,
+                    requests: recargaRequests // Enviamos también solicitudes por si hubo cambios
+                }, replacer)
+            });
+        } catch (err) { console.warn('Error guardando usuario específico:', err); }
+    }
+
     function openWithdrawPanel(windowEl) {
         if (!currentUser) { alert('Debes iniciar sesión para solicitar una retirada'); return; }
         if (!windowEl) {
@@ -258,6 +278,7 @@
             ref.metrics = ref.metrics || { usuarios:0, co2Ganado:0, arbolesReferidos:0 };
             ref.metrics.co2Ganado = (ref.metrics.co2Ganado || 0) + commission;
             saveState();
+            saveSpecificUser(ref); // Guardar cambios del referente en la nube
             console.log(`Comisión acreditada: ${commission} Kg a ${ref.email} por actividad de ${buyerEmail}`);
         } catch (e) { console.warn('applyReferralCommission error', e); }
     }
@@ -2149,15 +2170,18 @@
             // si hay archivo, leer como dataURL antes de push
             const file = fileInput && fileInput.files && fileInput.files[0];
             if (file) {
-                // ADAPTACIÓN PARA DEPLOY/LOCAL: No guardar la imagen completa en localStorage.
-                // Esto evita que se llene la memoria (5MB) y se pierda el historial de retiros/fondo.
-                baseReq.fileName = file.name;
-                baseReq.fileData = null; // No guardamos el base64 pesado
-                baseReq.note = (baseReq.note || '') + ` [Adjunto: ${file.name}]`;
-                
-                recargaRequests.push(baseReq); saveState(); updateAdminBadge();
-                alert(`Solicitud enviada. ID: ${baseReq.id}`);
-                renderCentroMain(windowEl);
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    baseReq.fileName = file.name;
+                    baseReq.fileData = e.target.result; // Guardar imagen en Base64 real
+                    
+                    recargaRequests.push(baseReq); 
+                    saveState(); 
+                    updateAdminBadge();
+                    alert(`Solicitud enviada. ID: ${baseReq.id}`);
+                    renderCentroMain(windowEl);
+                };
+                reader.readAsDataURL(file);
             } else {
                 recargaRequests.push(baseReq); saveState(); updateAdminBadge();
                 alert(`Solicitud enviada. Un administrador procesará la recarga. ID: ${baseReq.id}`);
@@ -2441,6 +2465,7 @@
             u.metrics = u.metrics || { usuarios:0, co2Ganado:0, arbolesReferidos:0 };
             u.metrics.co2Ganado = (u.metrics.co2Ganado || 0) + Number(val);
             saveState();
+            saveSpecificUser(u); // Guardar usuario destino
         } else if (action === 'acc') {
             // read selected accessory from modal dataset
             const sel = modal.dataset.selectedAcc || null;
@@ -2452,6 +2477,7 @@
             u.inventarioAccesorios = u.inventarioAccesorios || [];
             for (let i=0;i<qty;i++) u.inventarioAccesorios.push({ nombre: sel, imagen: `img/${sel.toLowerCase()}.png`, fecha: new Date().toLocaleDateString() });
             saveState();
+            saveSpecificUser(u); // Guardar usuario destino
         } else if (action === 'soil') {
             const selSoil = modal.dataset.selectedSoil || null;
             const qtySoil = parseInt(document.getElementById('admin-input-soil-qty').value || '0', 10);
@@ -2462,6 +2488,7 @@
             u.inventarioTierra = u.inventarioTierra || [];
             for (let i=0;i<qtySoil;i++) u.inventarioTierra.push({ nombre: selSoil, imagen: selSoil.includes('Estándar') ? 'img/tierra-estandar.png' : selSoil.includes('Intermedia') ? 'img/tierra-intermedia.png' : 'img/tierra-avanzada.png', fecha: new Date().toLocaleDateString() });
             saveState();
+            saveSpecificUser(u); // Guardar usuario destino
         } else { errEl.textContent = 'Acción desconocida'; errEl.style.display = 'block'; return; }
         // restore scroll
         try { document.body.style.overflow = ''; } catch(e) {}
@@ -2482,6 +2509,7 @@
             const nuevoArbol = { tipo: tipo, fechaPlantado: Date.now(), etapa: 1, x: pos.x, y: pos.y, nextPayoutAt: Date.now() + TEST_CYCLE_MS, pendingBubbles: 1, nextMaintenanceAt: Date.now() + TEST_MAINTENANCE_MS };
             u.ownedTrees.push(nuevoArbol);
             saveState();
+            saveSpecificUser(u); // Guardar usuario destino
             // si estamos viendo al usuario objetivo como currentUser, refrescar vista
             if (currentUser && currentUser.email === email) { inventario = currentUser.ownedTrees; currentTreeIndex = inventario.length - 1; plantTree(nuevoArbol); }
         } catch (e) { console.warn('plantTreeForUser error', e); }
@@ -2496,6 +2524,7 @@
         u.metrics.co2Ganado = (u.metrics.co2Ganado || 0) + Number(amount);
         kilogramos += Number(amount);
         saveState();
+        saveSpecificUser(u); // Guardar usuario destino
         if (currentUser && currentUser.email === email) { updateUI(); renderInventory(); }
         alert(`Enviados ${amount} Kg a ${email}`);
     }
@@ -2506,6 +2535,7 @@
         u.inventarioAccesorios = u.inventarioAccesorios || [];
         for (let i = 0; i < qty; i++) u.inventarioAccesorios.push({ nombre: name, imagen: `img/${name.toLowerCase()}.png`, precio: price, fecha: new Date().toLocaleDateString() });
         saveState();
+        saveSpecificUser(u); // Guardar usuario destino
         if (currentUser && currentUser.email === email) renderInventory();
         alert(`Enviados ${qty} ${name} a ${email}`);
     }
@@ -2516,6 +2546,7 @@
         u.inventarioTierra = u.inventarioTierra || [];
         for (let i = 0; i < qty; i++) u.inventarioTierra.push({ nombre: nivel, imagen: 'img/tierra-estandar.png', precio: price, fecha: new Date().toLocaleDateString() });
         saveState();
+        saveSpecificUser(u); // Guardar usuario destino
         if (currentUser && currentUser.email === email) renderInventory();
         alert(`Enviadas ${qty} ${nivel} a ${email}`);
     }
@@ -2530,7 +2561,7 @@
             // aplicar comisión al referente del usuario (si existe)
             if (u && u.email) applyReferralCommission(u.email, r.amount);
             r.status = 'approved';
-            saveState(); updateUI(); alert(`Solicitud ${id} aprobada. ${r.amount} Kg acreditados al usuario.`);
+            saveState(); if(u) saveSpecificUser(u); updateUI(); alert(`Solicitud ${id} aprobada. ${r.amount} Kg acreditados al usuario.`);
             renderAdminPanel(); updateAdminBadge();
             return;
         }
@@ -2538,7 +2569,7 @@
             if (!u) { alert('Usuario no encontrado. No se puede procesar el retiro.'); return; }
             if ((u.balanceUsd || 0) < r.amount) { alert('Saldo USDT insuficiente del usuario. No se puede aprobar.'); return; }
             u.balanceUsd = (u.balanceUsd || 0) - r.amount;
-            r.status = 'approved'; saveState(); updateUI(); alert(`Retiro ${id} aprobado. ${r.amount} USDT descontados del usuario.`); renderAdminPanel(); updateAdminBadge();
+            r.status = 'approved'; saveState(); saveSpecificUser(u); updateUI(); alert(`Retiro ${id} aprobado. ${r.amount} USDT descontados del usuario.`); renderAdminPanel(); updateAdminBadge();
             return;
         }
         // fallback
