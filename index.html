@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== AUTENTICACIÓN (LOGIN / REGISTRO) ===== -->
+<div id="auth-container" class="auth-container">
+    <div class="auth-card">
+        <div class="auth-brand">🍃 GREEN HOME</div>
+
+        <!-- LOGIN -->
+        <form id="login-form" class="auth-form">
+            <h2 class="auth-title">Iniciar sesión</h2>
+            <input type="email" id="login-email" class="auth-input" placeholder="correo@gmail.com" required>
+            <div class="password-wrapper">
+                <input type="password" id="login-password" class="auth-input" placeholder="Contraseña" required>
+                <small id="login-error" class="error-text" style="display:none;">Password is incorrect</small>
+            </div>
+            <a href="#" id="forgot-link" class="auth-link">¿Olvidó la contraseña?</a>
+            <button type="submit" class="btn-primary">Iniciar sesión</button>
+            <div class="auth-switch">¿Todavía no hay cuenta? <a href="#" id="link-to-register" class="auth-link">Crear cuenta</a></div>
+            <a href="#" class="auth-terms">Acuerdo de usuario de Green Home</a>
+        </form>
+
+        <!-- REGISTRO -->
+        <form id="register-form" class="auth-form" style="display:none;">
+            <h2 class="auth-title">Registro</h2>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="reg-nombre" class="auth-input" placeholder="Nombre" required>
+                <input type="text" id="reg-apellido" class="auth-input" placeholder="Apellido" required>
+            </div>
+            <input type="email" id="reg-email" class="auth-input" placeholder="tuusuario@gmail.com" required>
+            <input type="password" id="reg-password" class="auth-input" placeholder="Contraseña" required minlength="6">
+            <input type="password" id="reg-password2" class="auth-input" placeholder="Repetir contraseña" required minlength="6">
+            <div id="reg-refnote" style="font-size:12px; color:#2e7d32; display:none;">Has llegado mediante un enlace de referido.</div>
+            <button type="submit" class="btn-primary">Crear cuenta</button>
+            <div class="auth-switch">¿Ya tienes cuenta? <a href="#" id="link-to-login" class="auth-link">Iniciar sesión</a></div>
+        </form>
+    </div>
+</div>
+
+<div id="game-container">
+
+    <!-- ===== BARRA SUPERIOR ===== -->
+    <div class="app-brand">🍃 GREEN HOME</div>
+    <header class="stats-bar">
+        <div class="stat-box" onclick="toggleEquipo()" style="cursor: pointer;">Equipo: <span id="equipo-count">0</span></div>
+        <div class="stat-box" onclick="toggleCentroCarbono()" style="cursor: pointer;">Centro de carbono: <span id="kg-count">547.78</span> kg</div>
+    </header>
+
+    <!-- ===== JARDÍN ===== -->
+    <main class="landscape">
+        <div class="shop-trigger" onclick="toggleShop()">
+            <img src="img/store.svg" alt="Tienda">
+            <span>Shop</span>
+        </div>
+    </main>
+
+    <!-- ===== NAV INFERIOR ===== -->
+    <nav class="bottom-nav">
+        <button class="nav-item">
+            <img src="img/home.svg" alt="Inicio">
+        </button>
+        <button class="nav-item">
+            <img src="img/chart.svg" alt="Estadísticas">
+        </button>
+        <button class="nav-item" onclick="toggleInventory()">
+            <img src="img/backpack.svg" alt="Inventario">
+        </button>
+        <button class="nav-item">
+            <img src="img/gift.svg" alt="Regalos">
+        </button>
+        <button class="nav-item">
+            <img src="img/user.svg" alt="Perfil">
+        </button>
+    </nav>
+
+</div>
+
+<!-- ===== TIENDA ===== -->
+<div id="shop-modal" class="shop-overlay">
+    <div class="shop-window">
+
+        <div class="shop-nav">
+            <span class="active" onclick="filterShop('todo')">Todo</span>
+            <span onclick="filterShop('arbol')">Árbol</span>
+            <span onclick="filterShop('tierra')">Tierra</span>
+            <span onclick="filterShop('accesorios')">Accesorios</span>
+            <button class="close-x" onclick="toggleShop()">✕</button>
+        </div>
+
+        <div class="shop-grid">
+            <!-- productos... (omitidos por brevedad en el HTML, están en `script.js`) -->
+        </div>
+    </div>
+</div>
+
+<!-- ===== INVENTARIO ===== -->
+<div id="inventory-modal" class="shop-overlay">
+    <div class="shop-window">
+        <div class="shop-nav">
+            <span class="inventory-title">Mi Inventario</span>
+            <button class="close-x" onclick="toggleInventory()">✕</button>
+        </div>
+        <div class="inventory-content">
+            <div class="inventory-section">
+                <h3 class="section-title">🌳 Árboles Comprados</h3>
+                <div id="inventory-trees" class="inventory-list"></div>
+            </div>
+            <div class="inventory-section">
+                <h3 class="section-title">🌱 Tierra Actual</h3>
+                <div id="inventory-soil" class="inventory-list"></div>
+            </div>
+            <div class="inventory-section">
+                <h3 class="section-title">🛠️ Accesorios</h3>
+                <div id="inventory-accessories" class="inventory-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CENTRO DE CARBONO (PANEL) ===== -->
+<div id="centro-modal" class="shop-overlay">
+    <div class="centro-window">
+        <div class="shop-nav">
+            <span class="inventory-title">Centro de carbono</span>
+            <button class="close-x" onclick="toggleCentroCarbono()">✕</button>
+        </div>
+        <div class="inventory-content">
+            <div class="centro-card">
+                <div class="centro-row"><strong>Usuario</strong><span id="c-email">-</span></div>
+                <div class="centro-row"><strong>ID</strong><span id="c-id">-</span></div>
+                <div class="centro-row"><strong>Fecha</strong><span id="c-date">-</span></div>
+                <div class="centro-row"><strong>Clave Centro</strong><span id="c-pass">-</span></div>
+            </div>
+            <div class="centro-card" style="margin-top:10px;">
+                <div class="centro-row"><strong>Energía del usuario</strong><span id="c-kg">0.00</span></div>
+                <div class="centro-actions">
+                    <button class="centro-btn" onclick="alert('Carga demo')">Carga</button>
+                    <button class="centro-btn" onclick="alert('Retirada demo')">Retirada</button>
+                    <button class="centro-btn" onclick="alert('Intercambio demo')">Intercambio</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script: app logic -->
+<script src="script.js"></script>
+
+<!-- ===== ADMIN: Send Modal (used by admin panel) ===== -->
+<div id="admin-send-modal" class="admin-overlay" style="display:none; align-items:center; justify-content:center;">
+    <div class="admin-window" style="max-width:520px; padding:10px;">
+        <div class="admin-header">
+            <div id="admin-send-title">Enviar</div>
+            <button class="close-x" onclick="closeAdminSendModal()">✕</button>
+        </div>
+        <div class="admin-body" style="padding:16px;">
+            <div id="admin-send-error" style="display:none;color:#b00020;margin-bottom:10px;"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+                <label style="min-width:80px">Email:</label>
+                <input id="admin-target-email" type="email" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd;" />
+            </div>
+
+            <!-- KG field -->
+            <div id="admin-field-kg" style="display:none;margin-bottom:12px;">
+                <div style="display:flex;gap:8px;align-items:center;"><label style="min-width:80px">Kg:</label><input id="admin-input-kg" type="number" step="0.01" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd;" /></div>
+            </div>
+
+            <!-- Accessory field -->
+            <div id="admin-field-acc" style="display:none;margin-bottom:12px;">
+                <div style="margin-bottom:8px;font-weight:bold;">Selecciona Accesorio</div>
+                <div id="admin-acc-options" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div>
+                <div style="display:flex;gap:8px;align-items:center;"><label style="min-width:80px">Cantidad:</label><input id="admin-input-acc-qty" type="number" min="1" value="1" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd;" /></div>
+            </div>
+
+            <!-- Soil field -->
+            <div id="admin-field-soil" style="display:none;margin-bottom:12px;">
+                <div style="margin-bottom:8px;font-weight:bold;">Selecciona Tierra</div>
+                <div id="admin-soil-options" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div>
+                <div style="display:flex;gap:8px;align-items:center;"><label style="min-width:80px">Cantidad:</label><input id="admin-input-soil-qty" type="number" min="1" value="1" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd;" /></div>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                <button class="recarga-btn ghost" onclick="closeAdminSendModal()">Cancelar</button>
+                <button class="recarga-btn primary" id="admin-send-action-btn" onclick="handleAdminSend()">Enviar</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
