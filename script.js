@@ -1754,6 +1754,7 @@
                     ref.metrics.usuarios += 1;
                     // marcar el referido en el nuevo usuario
                     newUser.referredBy = ref.email || ref.code;
+                    saveSpecificUser(ref); // IMPORTANTE: Guardar al referente en la nube para que vea al nuevo miembro
                 }
             }
             saveState();
@@ -1776,6 +1777,7 @@
             currentUser = newUser;
             // sincronizar inventario personal
             syncInventarioWithCurrentUser();
+            saveState(); // IMPORTANTE: Guardar al nuevo usuario en la nube para registrar quién lo invitó
             codigoReferencia = currentUser.code;
             // Ocultar modal y actualizar UI
             authOverlay.style.display = 'none';
@@ -2112,6 +2114,7 @@
                 alert(`✅ Has convertido $${amount} USDT a ${amount} Kg`);
             }
             saveState();
+            updateUI();
             renderCentroMain(windowEl);
         };
     }
