@@ -2262,51 +2262,14 @@
         html += `<div style="margin-top:12px; font-weight:bold;">Enviar créditos / regalos</div>`;
         html += `<div style="display:flex; gap:8px; margin-top:8px;"><input id="admin-target-email" placeholder="email destino" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ddd;"/><input id="admin-amount" placeholder="Kg" style="width:120px; padding:8px; border-radius:8px; border:1px solid #ddd;"/><button class="btn-accept" id="admin-send">Enviar</button></div>`;
         body.innerHTML = html;
-        // Attach event listeners for send actions (avoid inline JS complexity)
-        const kgButtons = body.querySelectorAll('[data-action="send-kg"]');
-        kgButtons.forEach(btn => {
-            btn.onclick = () => {
-                const email = btn.dataset.email;
-                const amt = parseFloat(prompt(`Enviar Kg a ${email} (cantidad)` ) || '0');
-                if (!amt || isNaN(amt) || amt <= 0) { alert('Monto inválido'); return; }
-                sendKgToUser(email, amt);
-                renderUsersList();
-            };
-        });
-        const accButtons = body.querySelectorAll('[data-action="send-acc"]');
-        accButtons.forEach(btn => {
-            btn.onclick = () => {
-                const email = btn.dataset.email;
-                const name = prompt('Nombre del accesorio (ej: Pala, Riego, Fertilizante)');
-                if (!name) return; const qty = parseInt(prompt('Cantidad') || '0', 10); if (!qty || isNaN(qty) || qty <= 0) { alert('Cantidad inválida'); return; }
-                const price = obtenerPrecioRecurso(name) || 1.5;
-                addAccessoryToUser(email, name, qty, price);
-                renderUsersList();
-            };
-        });
-        const soilButtons = body.querySelectorAll('[data-action="send-soil"]');
-        soilButtons.forEach(btn => {
-            btn.onclick = () => {
-                const email = btn.dataset.email;
-                const nivel = prompt('Nivel de tierra (Tierra Estándar / Tierra Intermedia / Tierra Avanzada)', 'Tierra Estándar');
-                if (!nivel) return; const qty = parseInt(prompt('Cantidad') || '0', 10); if (!qty || isNaN(qty) || qty <= 0) { alert('Cantidad inválida'); return; }
-                const price = obtenerPrecioRecurso(nivel) || 25;
-                addSoilToUser(email, nivel, qty, price);
-                renderUsersList();
-            };
-        });
-        const sendBtn = document.getElementById('admin-send'); if (sendBtn) sendBtn.onclick = () => {
-            const email = document.getElementById('admin-target-email').value.trim(); const amt = parseFloat(document.getElementById('admin-amount').value || '0');
+        
+        // Corregir el botón de envío manual para que use la función con sincronización a la nube
+        const sendBtn = document.getElementById('admin-send'); 
+        if (sendBtn) sendBtn.onclick = () => {
+            const email = document.getElementById('admin-target-email').value.trim(); 
+            const amt = parseFloat(document.getElementById('admin-amount').value || '0');
             if (!email || !amt || amt <= 0) { alert('Email y monto válidos'); return; }
-            // apply credits to user balance
-            const u = users.find(x => x.email === email);
-            if (u) {
-                u.balanceKg = (u.balanceKg || 0) + amt;
-                u.metrics = u.metrics || {usuarios:0, co2Ganado:0, arbolesReferidos:0}; u.metrics.co2Ganado = (u.metrics.co2Ganado||0) + amt;
-            }
-            kilogramos += amt; updateUI(); saveState();
-            alert(`Enviados ${amt} Kg a ${email}`);
-            renderAdminPanel();
+            sendKgToUser(email, amt);
         };
     }
 
@@ -2449,12 +2412,16 @@
 
     function closeAdminSendModal() { const modal = document.getElementById('admin-send-modal'); if (!modal) return; modal.style.display = 'none'; modal.dataset.action = ''; try { document.body.style.overflow = ''; } catch(e){} modal.setAttribute('aria-hidden','true'); }
 
-    function handleAdminSend() {
+    async function handleAdminSend() {
         const modal = document.getElementById('admin-send-modal'); if (!modal) return;
         const action = modal.dataset.action; const target = document.getElementById('admin-target-email').value;
         const errEl = document.getElementById('admin-send-error'); if (!errEl) return;
         errEl.style.display = 'none'; errEl.textContent = '';
         if (!target) { errEl.textContent = 'Target inválido'; errEl.style.display = 'block'; return; }
+        
+        // REFRESCAR DATOS: Descargar la última versión de los usuarios antes de modificar
+        await loadState();
+
         if (action === 'kg') {
             const val = parseFloat(document.getElementById('admin-input-kg').value || '0');
             if (!val || isNaN(val) || val <= 0) { errEl.textContent = 'Ingresa una cantidad válida de Kg'; errEl.style.display = 'block'; return; }
@@ -2499,7 +2466,8 @@
     }
 
     // Permite plantar un árbol directamente en la cuenta de otro usuario (admin)
-    function plantTreeForUser(email, tipo) {
+    async function plantTreeForUser(email, tipo) {
+        await loadState(); // Refrescar datos
         try {
             const u = users.find(x => x.email === email);
             if (!u) { alert('Usuario no encontrado'); return; }
@@ -2516,7 +2484,8 @@
     }
 
     // Envía Kg a un usuario (uso por admin)
-    function sendKgToUser(email, amount) {
+    async function sendKgToUser(email, amount) {
+        await loadState(); // Refrescar datos
         const u = users.find(x => x.email === email);
         if (!u) { alert('Usuario no encontrado'); return; }
         u.balanceKg = (u.balanceKg || 0) + Number(amount);
@@ -2529,7 +2498,8 @@
         alert(`Enviados ${amount} Kg a ${email}`);
     }
 
-    function addAccessoryToUser(email, name, qty, price) {
+    async function addAccessoryToUser(email, name, qty, price) {
+        await loadState(); // Refrescar datos
         const u = users.find(x => x.email === email);
         if (!u) { alert('Usuario no encontrado'); return; }
         u.inventarioAccesorios = u.inventarioAccesorios || [];
@@ -2540,7 +2510,8 @@
         alert(`Enviados ${qty} ${name} a ${email}`);
     }
 
-    function addSoilToUser(email, nivel, qty, price) {
+    async function addSoilToUser(email, nivel, qty, price) {
+        await loadState(); // Refrescar datos
         const u = users.find(x => x.email === email);
         if (!u) { alert('Usuario no encontrado'); return; }
         u.inventarioTierra = u.inventarioTierra || [];
