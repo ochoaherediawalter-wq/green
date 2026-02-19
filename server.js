@@ -1,36 +1,44 @@
+// server.js
 const express = require('express');
 const path = require('path');
 const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config(); // ✅ debe ir antes de usar process.env
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 
-// Middleware para entender JSON
+// Middleware para JSON
 app.use(express.json({ limit: '50mb' }));
 
 // Servir archivos estáticos
 app.use(express.static(__dirname));
 
-// --- CONFIGURACIÓN DE BASE DE DATOS (PostgreSQL LOCAL) ---
+// --- CONFIGURACIÓN DE BASE DE DATOS PARA RAILWAY ---
 const pool = new Pool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: String(process.env.DB_PASSWORD),
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false } // obligatorio para Railway
 });
 
-// Inicializar Tablas y Admin
+// --- Inicializar base de datos ---
 async function initDB() {
   try {
     const client = await pool.connect();
 
     // 1. Tabla de Usuarios
-    await client.query(`CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, data JSONB)`);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        email TEXT PRIMARY KEY,
+        data JSONB
+      )
+    `);
 
     // 2. Tabla de Datos Globales
-    await client.query(`CREATE TABLE IF NOT EXISTS global_data (key TEXT PRIMARY KEY, value JSONB)`);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS global_data (
+        key TEXT PRIMARY KEY,
+        value JSONB
+      )
+    `);
 
     // 3. Crear ADMIN por defecto si no existe
     const adminEmail = 'ADMIN@gmail.com';
@@ -76,9 +84,21 @@ async function initDB() {
   }
 }
 
-initDB();
+// Probar conexión y luego inicializar DB
+async function testConnection() {
+  try {
+    const client = await pool.connect();
+    console.log('✅ Conectado a PostgreSQL en Railway');
+    client.release();
+    await initDB();
+  } catch (err) {
+    console.error('❌ Error conectando a DB:', err);
+  }
+}
 
-// API: Obtener datos
+testConnection();
+
+// --- API: Obtener datos ---
 app.get('/api/data', async (req, res) => {
   try {
     const client = await pool.connect();
@@ -100,7 +120,7 @@ app.get('/api/data', async (req, res) => {
   }
 });
 
-// API: Guardar datos
+// --- API: Guardar datos ---
 app.post('/api/sync', async (req, res) => {
   const { user, requests, kg } = req.body;
 
@@ -153,12 +173,12 @@ app.post('/api/sync', async (req, res) => {
   }
 });
 
-// Rutas
+// --- Rutas Frontend ---
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Servidor
+// --- Servidor ---
 app.listen(PORT, () => {
   console.log(`Servidor GreenHome corriendo en el puerto ${PORT}`);
 });
