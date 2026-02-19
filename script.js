@@ -308,6 +308,78 @@
         }
     }
 
+    // Configuración para el sistema de micro-recompensas
+const BUBBLE_DISTRIBUTION = [0.25, 0.25, 0.50]; 
+// Posiciones fijas para las 3 burbujas del ciclo (relativas al árbol 0-100)
+const BUBBLE_POSITIONS = [
+    { x: 20, y: 60 }, // Bola 1 (25%) - Izquierda Abajo
+    { x: 80, y: 60 }, // Bola 2 (25%) - Derecha Abajo
+    { x: 50, y: 20 }  // Bola 3 (50%) - Arriba Centro
+];
+
+function actualizarProduccionArbol(arbol) {
+    const ahora = Date.now();
+    const ochoHorasEnMs = 8 * 60 * 60 * 1000;
+
+    if (!arbol.ultimaCosecha) arbol.ultimaCosecha = arbol.fechaPlantado;
+    if (!arbol.bolitasActivas) arbol.bolitasActivas = [];
+
+    let tiempoTranscurrido = ahora - arbol.ultimaCosecha;
+    let cambios = false;
+
+    // Si han pasado 8 horas y hay espacio (máximo 9 burbujas acumuladas)
+    while (tiempoTranscurrido >= ochoHorasEnMs && arbol.bolitasActivas.length <= 6) {
+        const totalDiario = calcularProduccionDiaria(arbol);
+        const produccion8h = totalDiario / 3;
+
+        // Generar las 3 burbujas del ciclo simultáneamente
+        const distribucion = [
+            { pct: 0.25, slot: 0 }, { pct: 0.25, slot: 1 }, { pct: 0.50, slot: 2 }
+        ];
+
+        distribucion.forEach(d => {
+            arbol.bolitasActivas.push({
+                id: `bubble-${arbol.id}-${Date.now()}-${Math.random()}`,
+                valor: Number((produccion8h * d.pct).toFixed(2)),
+                slot: d.slot,
+                x: BUBBLE_POSITIONS[d.slot].x + (Math.random() * 10 - 5),
+                y: BUBBLE_POSITIONS[d.slot].y + (Math.random() * 10 - 5)
+            });
+        });
+
+        arbol.ultimaCosecha += ochoHorasEnMs;
+        tiempoTranscurrido -= ochoHorasEnMs;
+        cambios = true;
+    }
+    if (cambios) saveState();
+}
+
+function recolectarBolita(arbolId, bolitaId) {
+    const arbol = inventario.find(a => a.id === arbolId);
+    if (!arbol) return;
+
+    const index = arbol.bolitasActivas.findIndex(b => b.id === bolitaId);
+    if (index === -1) return;
+
+    const valorCosechado = arbol.bolitasActivas[index].valor;
+
+    // Sumar al balance (global o del usuario)
+    if (currentUser) {
+        currentUser.balanceKg = (currentUser.balanceKg || 0) + valorCosechado;
+    } else {
+        kilogramos += valorCosechado;
+    }
+
+    // Eliminar la bolita
+    arbol.bolitasActivas.splice(index, 1);
+
+    // Efecto de sonido o feedback visual
+    console.log(`Cosechaste ${valorCosechado}kg`);
+
+    saveState();
+    updateUI();
+    renderGarden(); // Redibujar para que desaparezca la bolita
+}
     // ================= UI =================
     function updateUI() {
         const equipoCount = currentUser ? (currentUser.referidos ? currentUser.referidos.length : 0) : referidos.length;
@@ -782,6 +854,10 @@
     let isBuying = false;
     function buyTree(tipo, precio) {
         if (isBuying) return;
+        
+        // Confirmación de seguridad para evitar compras accidentales al hacer clic
+        if (!confirm(`¿Estás seguro de que deseas comprar el árbol ${tipo} por ${precio} Kg?`)) return;
+
         isBuying = true; setTimeout(() => { isBuying = false; }, 500);
         const disponible = currentUser ? (currentUser.balanceKg || 0) : kilogramos;
         if (disponible < precio) { alert("¡Ups! Te faltan kilogramos."); return; }
@@ -818,101 +894,19 @@
     // ================= BURBUJAS =================
     // Helper para crear burbujas listas (producción offline)
     function addReadyBubble(arbol) {
-        const garden = document.querySelector('.landscape');
-        if (!garden) return;
-        const b = document.createElement('div'); b.className = 'tree-bubble ready'; 
-        b.dataset.state = 'ready';
-        const offsetIndex = arbol.bubbleEls.filter(x => x.dataset.state === 'ready').length; 
-        b.style.left = arbol.x + '%';
-        b.style.top = (arbol.y - 24 - offsetIndex * 9) + '%'; 
-        b.style.transform = 'translate(-50%, -50%)';
-        const monto = calcularProduccionDiaria(arbol); 
-        b.innerHTML = `+${monto.toFixed(2)}<small>CO₂</small>`;
-        b.onclick = () => collectSpecificBubble(arbol, b);
-        garden.appendChild(b); arbol.bubbleEls.push(b);
+        // Deprecated: Old system
     }
 
     function createCountdownBubble(arbol) {
-        const garden = document.querySelector('.landscape');
-        const b = document.createElement('div'); b.className = 'tree-bubble'; 
-        b.style.left = arbol.x + '%';
-        const offsetIndex = arbol.bubbleEls.filter(x => x.dataset.state === 'ready').length; 
-        b.style.top = (arbol.y - 24 - offsetIndex * 9) + '%'; 
-        b.style.transform = 'translate(-50%, -50%)';
-        b.dataset.state = 'countdown'; b.onclick = () => { if (b.dataset.state !== 'ready') { const left = Math.max(0, Math.floor((arbol.nextPayoutAt - Date.now()) / 1000)); alert(`Aún falta culminar el tiempo (${formatTime(left*1000)})`); return; } collectSpecificBubble(arbol, b); };
-        garden.appendChild(b); arbol.bubbleEls.push(b); updateBubbles(arbol);
+        // Deprecated: Old system
     }
 
     function markLastAsReadyAndStartNew(arbol) {
-        const last = arbol.bubbleEls[arbol.bubbleEls.length - 1]; if (!last || last.dataset.state !== 'countdown') return;
-        last.classList.add('ready'); last.dataset.state = 'ready'; const monto = calcularProduccionDiaria(arbol); last.innerHTML = `+${monto.toFixed(2)}<small>CO₂</small>`;
-        
-        // Guardar que hay una burbuja pendiente
-        arbol.pendingBubbles = (arbol.pendingBubbles || 0) + 1;
-        arbol.nextPayoutAt = Date.now() + TEST_CYCLE_MS; 
-        createCountdownBubble(arbol);
-        saveState();
+        // Deprecated: Old system
     }
 
     function ensureBubble(arbol) { 
-        if (!arbol.bubbleEls) arbol.bubbleEls = []; 
-        if (typeof arbol.pendingBubbles === 'undefined') arbol.pendingBubbles = 0; // Iniciar contador si no existe
-        if (!arbol.nextPayoutAt) arbol.nextPayoutAt = Date.now() + TEST_CYCLE_MS; 
-        
-        // ================= MANTENIMIENTO MENSUAL =================
-        // Inicializar fecha de mantenimiento si no existe
-        if (!arbol.nextMaintenanceAt) {
-            // Si es un árbol viejo (plantado hace más de 1 min), pedir mantenimiento YA.
-            // Si es nuevo, programar para dentro de 1 min.
-            const timeAlive = Date.now() - arbol.fechaPlantado;
-            if (timeAlive > TEST_MAINTENANCE_MS) arbol.nextMaintenanceAt = Date.now();
-            else arbol.nextMaintenanceAt = arbol.fechaPlantado + TEST_MAINTENANCE_MS;
-        }
-        
-        // Verificar si ya toca mantenimiento
-        if (Date.now() > arbol.nextMaintenanceAt) {
-            const hasMaint = arbol.bubbleEls.some(b => b.dataset.state === 'maintenance');
-            if (!hasMaint) {
-                // Remover burbujas de cuenta regresiva (no listas) para mostrar el mantenimiento
-                arbol.bubbleEls.forEach(b => { if (b.dataset.state === 'countdown') b.remove(); });
-                arbol.bubbleEls = arbol.bubbleEls.filter(b => b.dataset.state !== 'countdown');
-                createMaintenanceBubble(arbol);
-            }
-            return; // Detener producción hasta pagar mantenimiento
-        }
-
-        // Lógica de producción offline: recuperar tiempo perdido
-        const now = Date.now();
-        if (now > arbol.nextPayoutAt) {
-            let timeCursor = arbol.nextPayoutAt;
-            let missed = 0;
-            const MAX_OFFLINE = 5; // Máximo de burbujas acumuladas para no saturar la pantalla
-            
-            // Contar cuántos ciclos pasaron mientras la app estaba cerrada
-            while (timeCursor < now) {
-                missed++;
-                timeCursor += TEST_CYCLE_MS;
-            }
-            
-            // Acumular burbujas pendientes (offline)
-            arbol.pendingBubbles = (arbol.pendingBubbles || 0) + missed;
-            if (arbol.pendingBubbles > MAX_OFFLINE) arbol.pendingBubbles = MAX_OFFLINE;
-            
-            // Ajustar el cronómetro al futuro manteniendo el ritmo original
-            arbol.nextPayoutAt = timeCursor;
-            saveState();
-        }
-
-        // Renderizar visualmente las burbujas pendientes que falten en el DOM
-        const currentReady = arbol.bubbleEls.filter(b => b.dataset.state === 'ready').length;
-        const needed = arbol.pendingBubbles - currentReady;
-        for(let i=0; i<needed; i++) addReadyBubble(arbol);
-
-        // Asegurar que siempre haya una burbuja de cuenta regresiva si la última ya está lista
-        const last = arbol.bubbleEls[arbol.bubbleEls.length - 1];
-        if (!last || last.dataset.state === 'ready') {
-            createCountdownBubble(arbol); 
-        }
+        // Deprecated: Old system replaced by actualizarProduccionArbol
     }
 
     // ================= LÓGICA DE MANTENIMIENTO =================
@@ -984,36 +978,65 @@
     }
 
     function updateBubbles(arbol) {
-        ensureBubble(arbol); // Verificar mantenimiento constantemente
-        if (!arbol.bubbleEls || arbol.bubbleEls.length === 0) return;
-        const remaining = (arbol.nextPayoutAt || 0) - Date.now(); const last = arbol.bubbleEls[arbol.bubbleEls.length - 1];
-        if (last && last.dataset.state === 'countdown') { if (remaining > 0) { last.classList.remove('ready'); last.innerHTML = `${formatTime(remaining)}`; } else { markLastAsReadyAndStartNew(arbol); } }
+        // Deprecated
     }
 
-    function updateAllBubbles() { inventario.forEach(arbol => updateBubbles(arbol)); }
+    function updateAllBubbles() { 
+        let changed = false;
+        inventario.forEach(arbol => {
+            const prevCount = arbol.bolitasActivas ? arbol.bolitasActivas.length : 0;
+            actualizarProduccionArbol(arbol);
+            if ((arbol.bolitasActivas ? arbol.bolitasActivas.length : 0) !== prevCount) {
+                changed = true;
+            }
+        });
+        if (changed) {
+            refreshBubblesOnly();
+        }
+    }
+
+    // Función ligera para redibujar solo burbujas sin parpadeo de árboles
+    function refreshBubblesOnly() {
+        const garden = document.querySelector('.landscape');
+        if (!garden) return;
+        // Limpiar solo micro-burbujas
+        const existing = garden.querySelectorAll('.micro-bubble');
+        existing.forEach(b => b.remove());
+
+        inventario.forEach(arbol => {
+            if (arbol.bolitasActivas) {
+                arbol.bolitasActivas.forEach((bolita) => {
+                    const bEl = document.createElement('div');
+                    bEl.className = 'micro-bubble';
+                    bEl.style.position = 'absolute';
+                    bEl.style.left = (arbol.x - 10 + (bolita.x / 5)) + '%'; 
+                    bEl.style.top = (arbol.y - 20 + (bolita.y / 5)) + '%';
+                    bEl.innerHTML = `<span>${bolita.valor}</span><small>kg</small>`;
+                    bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, bolita.id); };
+                    garden.appendChild(bEl);
+                });
+            }
+        });
+    }
 
     function collectSpecificBubble(arbol, bubbleEl) {
-        if (bubbleEl.dataset.state !== 'ready') return;
-        const monto = calcularProduccionDiaria(arbol);
-        if (currentUser) { currentUser.balanceKg = (currentUser.balanceKg || 0) + monto; } else { kilogramos += monto; }
-        arbol.pendingBubbles = Math.max(0, (arbol.pendingBubbles || 0) - 1); // Restar pendiente
-        saveState(); updateUI();
-        bubbleEl.remove(); arbol.bubbleEls = arbol.bubbleEls.filter(b => b !== bubbleEl);
-        arbol.bubbleEls.forEach((b) => { if (b.dataset.state === 'countdown') { const offsetIndex = arbol.bubbleEls.filter(x => x.dataset.state === 'ready').length; b.style.top = (arbol.y - 24 - offsetIndex * 9) + '%'; } });
+        // Deprecated
     }
 
     function collectAllReady() {
         let totalCobrado = 0;
+        let collected = false;
         inventario.forEach(arbol => {
-            if (!arbol.bubbleEls) return;
-            const listas = arbol.bubbleEls.filter(b => b.dataset.state === 'ready');
-            listas.forEach(b => { totalCobrado += calcularProduccionDiaria(arbol); b.remove(); });
-            arbol.bubbleEls = arbol.bubbleEls.filter(b => b.dataset.state !== 'ready');
-            arbol.pendingBubbles = 0; // Resetear pendientes
+            if (arbol.bolitasActivas && arbol.bolitasActivas.length > 0) {
+                arbol.bolitasActivas.forEach(b => { totalCobrado += b.valor; });
+                arbol.bolitasActivas = [];
+                collected = true;
+            }
         });
-        if (totalCobrado > 0) {
+        if (collected) {
             if (currentUser) { currentUser.balanceKg = (currentUser.balanceKg || 0) + totalCobrado; } else { kilogramos += totalCobrado; }
-            saveState(); updateUI();
+            saveState(); updateUI(); renderGarden();
+            alert(`Recogiste ${totalCobrado.toFixed(2)} Kg`);
         } else { alert('No hay burbujas listas todavía'); }
     }
 
@@ -1036,8 +1059,6 @@
         img.style.cursor = 'default';
         arbol.imgEl = img;
         garden.appendChild(img);
-        if (!arbol.nextPayoutAt) arbol.nextPayoutAt = Date.now() + TEST_CYCLE_MS; 
-        ensureBubble(arbol);
         
         // Ocultar árboles excepto el actual
         if (inventario.length > 1) {
@@ -1050,55 +1071,98 @@
 
     // Render garden clearing trees from other users and drawing only `inventario`
     function renderGarden() {
-        const garden = document.querySelector('.landscape');
-        if (!garden) return;
-        
-        // Limpiar burbujas existentes (para evitar que se vean las de otros usuarios)
-        const existingBubbles = Array.from(garden.querySelectorAll('.tree-bubble'));
-        existingBubbles.forEach(b => b.remove());
+    const garden = document.querySelector('.landscape');
+    if (!garden) return;
+    
+    // 1. Limpieza (Mantenemos tu lógica original)
+    const existingBubbles = Array.from(garden.querySelectorAll('.micro-bubble, .tree-bubble'));
+    existingBubbles.forEach(b => b.remove());
 
-        // remove existing user-tree nodes and any legacy tree images
-        const existing = Array.from(garden.querySelectorAll('.user-tree'));
-        existing.forEach(n => n.remove());
-        // also remove legacy tree images by filename
-        const legacySrcs = [getTreeImage('Ceibo'), getTreeImage('Palo Santo')];
-        const imgs = Array.from(garden.querySelectorAll('img'));
-        imgs.forEach(img => {
-            try {
-                const src = img.getAttribute('src') || '';
-                if (legacySrcs.some(ls => src.endsWith(ls))) img.remove();
-                // also remove absolutely positioned images (likely dynamically added trees)
-                const pos = window.getComputedStyle(img).position;
-                if (pos === 'absolute') img.remove();
-            } catch(e) {}
-        });
-        // append current inventario trees
-        inventario.forEach(arbol => {
-            if (arbol.imgEl && arbol.imgEl.parentElement) {
-                garden.appendChild(arbol.imgEl);
-                return;
-            }
-            const img = document.createElement('img');
+    const existing = Array.from(garden.querySelectorAll('.user-tree'));
+    existing.forEach(n => n.remove());
+
+    const legacySrcs = [getTreeImage('Ceibo'), getTreeImage('Palo Santo')];
+    const imgs = Array.from(garden.querySelectorAll('img'));
+    imgs.forEach(img => {
+        try {
+            const src = img.getAttribute('src') || '';
+            if (legacySrcs.some(ls => src.endsWith(ls))) img.remove();
+            const pos = window.getComputedStyle(img).position;
+            if (pos === 'absolute') img.remove();
+        } catch(e) {}
+    });
+
+    // 2. Dibujar árboles y las NUEVAS 3 bolitas
+    inventario.forEach(arbol => {
+        // --- NUEVO: Actualizar lógica de producción de bolitas ---
+        actualizarProduccionArbol(arbol);
+
+        // Crear o recuperar la imagen del árbol
+        let img;
+        if (arbol.imgEl && arbol.imgEl.parentElement) {
+            img = arbol.imgEl;
+        } else {
+            img = document.createElement('img');
             img.src = getTreeImage(arbol.tipo);
             img.className = 'user-tree';
-            img.dataset.owner = currentUser ? currentUser.email : 'guest';
             img.style.position = 'absolute';
             img.style.left = arbol.x + '%';
             img.style.top = arbol.y + '%';
             img.style.transform = 'translate(-50%, -50%)';
             img.style.width = '260px';
             img.style.zIndex = '10';
-            img.style.cursor = 'default';
             arbol.imgEl = img;
-            garden.appendChild(img);
+        }
+        garden.appendChild(img);
 
-            // Asegurar que la burbuja se renderice para este usuario
-            arbol.bubbleEls = []; // Reiniciar referencias ya que eliminamos las del DOM
-            ensureBubble(arbol);
-        });
-        // update visibility according to currentTreeIndex
-        if (inventario.length > 0) showTree(currentTreeIndex);
-    }
+        // --- NUEVO: Dibujar las 3 bolitas pequeñas sobre el árbol ---
+        if (arbol.bolitasActivas) {
+            arbol.bolitasActivas.forEach((bolita) => {
+                const bEl = document.createElement('div');
+                bEl.className = 'micro-bubble'; // Asegúrate de tener el CSS que te pasé
+                
+                // Posicionamiento relativo al árbol
+                // Ajustamos para que aparezcan en la copa (arriba del centro)
+                bEl.style.position = 'absolute';
+                bEl.style.left = (arbol.x - 10 + (bolita.x / 5)) + '%'; 
+                bEl.style.top = (arbol.y - 20 + (bolita.y / 5)) + '%';
+                
+                bEl.innerHTML = `<span>${bolita.valor}</span><small>kg</small>`;
+                
+                bEl.onclick = (e) => {
+                    e.stopPropagation();
+                    recolectarBolita(arbol.id, bolita.id);
+                };
+                
+                garden.appendChild(bEl);
+            });
+        }
+
+        // --- VISUALIZACIÓN DE CICLO (LLENADO SIMULTÁNEO) ---
+        // Mostrar las 3 burbujas llenándose si hay espacio para el siguiente ciclo
+        if ((arbol.bolitasActivas ? arbol.bolitasActivas.length : 0) <= 6) {
+             const ochoHorasEnMs = 8 * 60 * 60 * 1000;
+             const tiempoActual = Date.now() - arbol.ultimaCosecha;
+             // Calcular porcentaje (0% a 99%)
+             const porcentaje = Math.min(99, Math.floor((tiempoActual / ochoHorasEnMs) * 100));
+             
+             // Mostrar las 3 burbujas cargando a la vez
+             for (let i = 0; i < 3; i++) {
+                 const pos = BUBBLE_POSITIONS[i];
+                 const bFill = document.createElement('div');
+                 bFill.className = 'micro-bubble filling';
+                 bFill.style.position = 'absolute';
+                 bFill.style.left = (arbol.x - 10 + (pos.x / 5)) + '%'; 
+                 bFill.style.top = (arbol.y - 20 + (pos.y / 5)) + '%';
+                 bFill.innerHTML = `<small>${porcentaje}%</small>`;
+                 garden.appendChild(bFill);
+             }
+        }
+    });
+
+    // 3. Mantener tu navegación
+    if (inventario.length > 0) showTree(currentTreeIndex);
+}
 
     // ================= PRODUCCIÓN (actualiza burbujas) =================
     setInterval(() => { updateAllBubbles(); }, BUBBLE_UPDATE_MS);
@@ -1171,7 +1235,20 @@
         const pos = treePositions[posIndex];
         
         // Configurar: 1 burbuja pendiente INMEDIATA y el próximo pago en 24h
-        const nuevoArbol = { tipo: arbol.tipo, fechaPlantado: Date.now(), etapa: 1, x: pos.x, y: pos.y, nextPayoutAt: Date.now() + TEST_CYCLE_MS, pendingBubbles: 1, nextMaintenanceAt: Date.now() + TEST_MAINTENANCE_MS };
+        // FIX: Inicializar ultimaCosecha en el pasado para que aparezca la primera burbuja de inmediato
+        const intervaloBolita = (8 * 60 * 60 * 1000); // 8 horas completas
+        const nuevoArbol = {
+            id: `tree-${Date.now()}-${Math.floor(Math.random()*1000)}`, // ID único robusto
+            tipo: arbol.tipo, 
+            fechaPlantado: Date.now(), 
+            etapa: 1, 
+            x: pos.x, 
+            y: pos.y, 
+            nextMaintenanceAt: Date.now() + TEST_MAINTENANCE_MS,
+            bolitasActivas: [], 
+            ultimaCosecha: Date.now() - intervaloBolita - 1000, // Inicia ciclo inmediatamente
+            indiceCiclo: 0
+        };
         // si hay usuario logueado, guardar en su inventario personal, sino usar inventario global
         if (currentUser) {
             currentUser.ownedTrees = currentUser.ownedTrees || [];
@@ -1264,6 +1341,9 @@
     }
 
     function comprarRecursoRapido(recurso, cantidad, precioUnit) {
+        // Confirmación para la compra rápida desde alertas
+        if (!confirm(`¿Confirmar compra rápida de ${cantidad} ${recurso} por ${(precioUnit * cantidad).toFixed(2)} Kg?`)) return;
+
         const total = precioUnit * cantidad;
         const disponible = currentUser ? (currentUser.balanceKg || 0) : kilogramos;
         if (disponible < total) {

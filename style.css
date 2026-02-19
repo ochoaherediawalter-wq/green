@@ -392,6 +392,60 @@ html, body {
     margin-bottom: 10px;
 }
 
+/* Estilo para las 3 burbujas pequeñas */
+.micro-bubble {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    background: radial-gradient(circle at 30% 30%, #a8d544, #689f38);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: white;
+    font-size: 9px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 110;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: bubbleFloat 3s infinite ease-in-out;
+}
+
+.micro-bubble:hover { transform: scale(1.2); filter: brightness(1.1); }
+.micro-bubble:active { transform: scale(0.9); }
+
+@keyframes bubbleFloat {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    33% { transform: translateY(-4px) translateX(2px); }
+    66% { transform: translateY(2px) translateX(-2px); }
+}
+
+/* Estilo para la burbuja que se está llenando (simulación) */
+.micro-bubble.filling {
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px dashed #a8d544;
+    color: #558b2f;
+    z-index: 100;
+    animation: pulseFill 1.5s infinite ease-in-out;
+    cursor: wait;
+}
+@keyframes pulseFill {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    50% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(0.85); opacity: 0.7; }
+}
+
+/* Estilo para burbujas pendientes (fantasmas) */
+.micro-bubble.pending {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px dotted rgba(255, 255, 255, 0.6);
+    box-shadow: none;
+    animation: none;
+    cursor: default;
+}
+
 .rare-label {
     color: #d4a017;
     font-weight: bold;
