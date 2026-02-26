@@ -669,28 +669,33 @@ function recolectarBolita(arbolId, bolitaId) {
     // ================= NAVEGACIÓN DE ÁRBOLES =================
     function createTreeNavigation() {
         const garden = document.querySelector('.landscape');
-        const nav = document.createElement('div');
-        nav.className = 'tree-nav';
-        nav.id = 'tree-nav';
-        nav.innerHTML = `
-            <button class="tree-nav-arrow" onclick="previousTree()">❮</button>
-            <div class="tree-nav-indicator" id="tree-nav-indicator">TREE 1</div>
-            <button class="tree-nav-arrow" onclick="nextTree()">❯</button>
-        `;
-        garden.appendChild(nav);
+        if (!garden) return;
+
+        // Crear flecha izquierda
+        const prevBtn = document.createElement('button');
+        prevBtn.id = 'tree-nav-prev';
+        prevBtn.className = 'side-nav-arrow left';
+        prevBtn.innerHTML = '❮';
+        prevBtn.onclick = previousTree;
+        garden.appendChild(prevBtn);
+
+        // Crear flecha derecha
+        const nextBtn = document.createElement('button');
+        nextBtn.id = 'tree-nav-next';
+        nextBtn.className = 'side-nav-arrow right';
+        nextBtn.innerHTML = '❯';
+        nextBtn.onclick = nextTree;
+        garden.appendChild(nextBtn);
     }
 
     function updateTreeNavigation() {
-        const nav = document.getElementById('tree-nav');
-        const indicator = document.getElementById('tree-nav-indicator');
-        if (!nav || !indicator) return;
+        const prevBtn = document.getElementById('tree-nav-prev');
+        const nextBtn = document.getElementById('tree-nav-next');
+        if (!prevBtn || !nextBtn) return;
         
-        if (inventario.length > 1) {
-            nav.classList.add('active');
-            indicator.textContent = `ARBOL ${currentTreeIndex + 1}/${inventario.length}`;
-        } else {
-            nav.classList.remove('active');
-        }
+        const show = inventario.length > 1;
+        prevBtn.classList.toggle('active', show);
+        nextBtn.classList.toggle('active', show);
     }
 
     function showTree(index) {
@@ -709,14 +714,12 @@ function recolectarBolita(arbolId, bolitaId) {
         if (inventario.length <= 1) return;
         currentTreeIndex = (currentTreeIndex - 1 + inventario.length) % inventario.length;
         showTree(currentTreeIndex);
-        updateTreeNavigation();
     }
 
     function nextTree() {
         if (inventario.length <= 1) return;
         currentTreeIndex = (currentTreeIndex + 1) % inventario.length;
         showTree(currentTreeIndex);
-        updateTreeNavigation();
     }
 
     // ================= TIENDA =================
@@ -2665,7 +2668,6 @@ function recolectarBolita(arbolId, bolitaId) {
         if (document.getElementById('logout-control')) return;
         const btn = document.createElement('div');
         btn.id = 'logout-control';
-        btn.className = '';
         btn.style.cursor = 'pointer';
         btn.onclick = () => { logout(); };
         btn.textContent = 'Cerrar sesión';
