@@ -824,12 +824,6 @@ function recolectarBolita(arbolId, bolitaId) {
         }});
     }
 
-    // ================= VISUAL TIERRA / FONDO =================
-    function actualizarVisualTierra() {
-        const container = document.getElementById('game-container');
-        container.style.background = `#87CEEB url('img/fondo.png') center/contain no-repeat`;
-    }
-
     // ================= COMPRAR ACCESORIO =================
     function comprarAccesorio(nombre, precio) {
         openQtyModal({ titulo: `Comprar ${nombre}`, subtitulo: 'Selecciona la cantidad de unidades', precioUnit: precio, onConfirm: (cantidad) => {
@@ -1694,7 +1688,7 @@ function recolectarBolita(arbolId, bolitaId) {
     }
 
     // ================= INICIALIZAR =================
-    updateUI(); actualizarVisualTierra(); injectStyles(); window.addEventListener('load', () => {
+    updateUI(); injectStyles(); window.addEventListener('load', () => {
         try { renderShopProducts(); } catch(e) { console.warn('renderShopProducts error', e); }
         try { setupNavLabelsAndMagnet(); } catch(e) { console.warn('setupNavLabelsAndMagnet error', e); }
         try { setupAuth(); } catch(e) { console.warn('setupAuth error', e); }
