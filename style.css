@@ -397,10 +397,10 @@ html, body {
     position: absolute;
     width: 32px;
     height: 32px;
-    background: radial-gradient(circle at 30% 30%, #a8d544, #689f38);
-    border: 2px solid #ffffff;
+    background: radial-gradient(circle at 30% 30%, rgba(168, 213, 68, 0.85), rgba(104, 159, 56, 0.85));
+    border: 2px solid rgba(255, 255, 255, 0.75);
     border-radius: 50%;
-    color: white;
+    color: #000;
     font-size: 9px;
     font-weight: bold;
     display: flex;
