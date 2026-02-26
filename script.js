@@ -1109,6 +1109,9 @@ function recolectarBolita(arbolId, bolitaId) {
         }
         garden.appendChild(img);
 
+        // --- FIX: Asociar burbujas con su árbol para la navegación ---
+        arbol.bubbleEls = []; // Limpiar y preparar para asociar los nuevos elementos DOM
+
         // --- NUEVO: Dibujar las 3 bolitas pequeñas sobre el árbol ---
         if (arbol.bolitasActivas) {
             arbol.bolitasActivas.forEach((bolita) => {
@@ -1129,6 +1132,7 @@ function recolectarBolita(arbolId, bolitaId) {
                 };
                 
                 garden.appendChild(bEl);
+                arbol.bubbleEls.push(bEl); // Asociar la burbuja con su árbol
             });
         }
 
@@ -1150,6 +1154,7 @@ function recolectarBolita(arbolId, bolitaId) {
                  bFill.style.top = (arbol.y - 20 + (pos.y / 5)) + '%';
                  bFill.innerHTML = `<small>${porcentaje}%</small>`;
                  garden.appendChild(bFill);
+                 arbol.bubbleEls.push(bFill); // Asociar la burbuja de carga con su árbol
              }
         }
     });
