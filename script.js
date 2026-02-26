@@ -673,9 +673,9 @@ function recolectarBolita(arbolId, bolitaId) {
         nav.className = 'tree-nav';
         nav.id = 'tree-nav';
         nav.innerHTML = `
-            <button class="tree-nav-arrow" onclick="previousTree()">◀</button>
-            <div class="tree-nav-indicator" id="tree-nav-indicator">1/1</div>
-            <button class="tree-nav-arrow" onclick="nextTree()">▶</button>
+            <button class="tree-nav-arrow" onclick="previousTree()">❮</button>
+            <div class="tree-nav-indicator" id="tree-nav-indicator">TREE 1</div>
+            <button class="tree-nav-arrow" onclick="nextTree()">❯</button>
         `;
         garden.appendChild(nav);
     }
@@ -687,7 +687,7 @@ function recolectarBolita(arbolId, bolitaId) {
         
         if (inventario.length > 1) {
             nav.classList.add('active');
-            indicator.textContent = `${currentTreeIndex + 1}/${inventario.length}`;
+            indicator.textContent = `ARBOL ${currentTreeIndex + 1}/${inventario.length}`;
         } else {
             nav.classList.remove('active');
         }
