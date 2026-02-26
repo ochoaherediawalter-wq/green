@@ -49,11 +49,11 @@
 
     // Posiciones predefinidas para los árboles (evita superposición)
     const treePositions = [
-        { x: 50, y: 48 },   // Centro
-        { x: 25, y: 48 },   // Izquierda
-        { x: 75, y: 48 },   // Derecha
-        { x: 35, y: 52 },   // Centro-izquierda abajo
-        { x: 65, y: 52 },   // Centro-derecha abajo
+        { x: 50, y: 48 },   // 1. Centro
+        { x: 30, y: 50 },   // 2. Izquierda (más centrado y bajo)
+        { x: 70, y: 50 },   // 3. Derecha (más centrado y bajo)
+        { x: 40, y: 54 },   // 4. Abajo-izquierda
+        { x: 60, y: 54 },   // 5. Abajo-derecha
     ];
 
     // Simulación de datos de referidos
