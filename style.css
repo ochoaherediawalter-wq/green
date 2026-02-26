@@ -162,8 +162,8 @@ html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    /* Fondo de gradiente que imita la imagen para un mejor ajuste */
-    background: linear-gradient(to bottom, #87CEEB 0%, #f0f4f3 100%);
+    /* La imagen de fondo ahora se aplica a todo el cuerpo de la página */
+    background: #87CEEB url('img/fondo.png') center/cover no-repeat;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -172,7 +172,7 @@ html, body {
     width: 100%;
     max-width: 400px;
     height: 100%; /* Se adapta mejor a móviles que 100vh */
-    background: transparent url('img/fondo.png') center/contain no-repeat;
+    background: transparent; /* El contenedor es transparente para ver el fondo del body */
     position: relative;
     display: flex;
     flex-direction: column;
