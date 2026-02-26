@@ -2663,17 +2663,15 @@ function recolectarBolita(arbolId, bolitaId) {
 
     // Mostrar botón de cerrar sesión en la cabecera (a la derecha)
     function showLogoutButton() {
-        const header = document.querySelector('.stats-bar');
+        const header = document.querySelector('.app-brand');
         if (!header) return;
         if (document.getElementById('logout-control')) return;
         const btn = document.createElement('div');
         btn.id = 'logout-control';
-        btn.style.cursor = 'pointer';
         btn.onclick = () => { logout(); };
         btn.textContent = 'Cerrar sesión';
-        // append to container so absolute positioning places it relative to the page
-        const container = document.getElementById('game-container') || document.body;
-        container.appendChild(btn);
+        // Se anexa a .app-brand que tiene position:relative para un posicionamiento correcto
+        header.appendChild(btn);
     }
 
     function hideLogoutButton() {
