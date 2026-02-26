@@ -192,9 +192,10 @@ html, body {
 .stat-box {
     background-color: var(--green-light);
     color: white;
-    padding: 8px 15px;
+    padding: 6px 12px;
     border-radius: 20px;
     font-weight: bold;
+    font-size: 13px;
     transition: all 0.2s;
 }
 
