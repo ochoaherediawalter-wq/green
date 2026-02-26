@@ -171,7 +171,7 @@ html, body {
     width: 100%;
     max-width: 400px;
     height: 100%; /* Se adapta mejor a móviles que 100vh */
-    background: #87CEEB url('img/fondo.png') center/contain no-repeat;
+    background: #87CEEB url('img/fondo.png') center/cover no-repeat;
     position: relative;
     display: flex;
     flex-direction: column;
