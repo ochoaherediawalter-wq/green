@@ -827,7 +827,7 @@ function recolectarBolita(arbolId, bolitaId) {
     // ================= VISUAL TIERRA / FONDO =================
     function actualizarVisualTierra() {
         const container = document.getElementById('game-container');
-        container.style.background = `url('img/fondo.png') center/cover no-repeat`;
+        container.style.background = `#87CEEB url('img/fondo.png') center/contain no-repeat`;
     }
 
     // ================= COMPRAR ACCESORIO =================
