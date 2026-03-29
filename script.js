@@ -419,6 +419,14 @@ function recolectarBolita(arbolId, bolitaId) {
             .tree-bubble { position:absolute; width:66px; height:66px; border-radius:50%; background:#e8f5e9; border:3px solid #7cb342; color:#111; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:bold; font-size:11px; z-index:20; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
             .tree-bubble.ready { background: linear-gradient(135deg, #a8d544 0%, #8bc34a 100%); color:#000; }
             .tree-bubble small { display:block; font-size:9px; }
+            .micro-bubble { position:absolute; width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:12px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease; background: rgba(255,255,255,0.26); }
+            .micro-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(0,0,0,0.35); }
+            .micro-bubble.ready { background: linear-gradient(145deg,#c9e6a8,#9ccc65); border-color:#4caf50; color:#174a1c; cursor:pointer; }
+            .micro-bubble.ready::before, .micro-bubble.filling::before { content:''; position:absolute; inset:0; border-radius:50%; z-index:0; opacity:0.7; }
+            .micro-bubble.filling::before { background: conic-gradient(#66bb6a var(--progress,0%), rgba(255,255,255,0.30) 0deg); }
+            .micro-bubble.ready::before { background: conic-gradient(#4caf50 0%, #4caf50 100%, rgba(255,255,255,0.3) 0%); }
+            .micro-bubble span, .micro-bubble small { position: relative; z-index:1; }
+            .micro-bubble small { font-size:10px; }
             .tree-nav { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 15px; background: rgba(0,0,0,0.25); padding: 10px 20px; border-radius: 25px; z-index: 100; backdrop-filter: blur(8px); }
             .tree-nav.active { display: flex; }
             .tree-nav-arrow { background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.12); width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
@@ -1001,17 +1009,34 @@ function recolectarBolita(arbolId, bolitaId) {
         existing.forEach(b => b.remove());
 
         inventario.forEach(arbol => {
-            if (arbol.bolitasActivas) {
-                arbol.bolitasActivas.forEach((bolita) => {
-                    const bEl = document.createElement('div');
-                    bEl.className = 'micro-bubble';
-                    bEl.style.position = 'absolute';
-                    bEl.style.left = (arbol.x - 10 + (bolita.x / 5)) + '%'; 
-                    bEl.style.top = (arbol.y - 20 + (bolita.y / 5)) + '%';
-                    bEl.innerHTML = `<span>${bolita.valor}</span><small>kg</small>`;
-                    bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, bolita.id); };
-                    garden.appendChild(bEl);
-                });
+            const cycleMs = 8 * 60 * 60 * 1000;
+            const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
+            const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
+
+            for (let i = 0; i < 3; i++) {
+                const pos = BUBBLE_POSITIONS[i];
+                const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
+                const bEl = document.createElement('div');
+                const x = (arbol.x - 10 + (pos.x / 5));
+                const y = (arbol.y - 20 + (pos.y / 5));
+
+                bEl.style.position = 'absolute';
+                bEl.style.left = x + '%';
+                bEl.style.top = y + '%';
+
+                if (readyBubble) {
+                    bEl.className = 'micro-bubble ready';
+                    bEl.style.setProperty('--progress', '100%');
+                    bEl.innerHTML = `<span>${readyBubble.valor.toFixed(2)}</span><small>kg</small>`;
+                    bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, readyBubble.id); };
+                } else {
+                    bEl.className = 'micro-bubble filling';
+                    bEl.style.setProperty('--progress', `${porcentaje}%`);
+                    bEl.innerHTML = `<span>${porcentaje}%</span><small>carga</small>`;
+                    bEl.onclick = (e) => e.stopPropagation();
+                }
+
+                garden.appendChild(bEl);
             }
         });
     }
@@ -1115,50 +1140,36 @@ function recolectarBolita(arbolId, bolitaId) {
         // --- FIX: Asociar burbujas con su árbol para la navegación ---
         arbol.bubbleEls = []; // Limpiar y preparar para asociar los nuevos elementos DOM
 
-        // --- NUEVO: Dibujar las 3 bolitas pequeñas sobre el árbol ---
-        if (arbol.bolitasActivas) {
-            arbol.bolitasActivas.forEach((bolita) => {
-                const bEl = document.createElement('div');
-                bEl.className = 'micro-bubble'; // Asegúrate de tener el CSS que te pasé
-                
-                // Posicionamiento relativo al árbol
-                // Ajustamos para que aparezcan en la copa (arriba del centro)
-                bEl.style.position = 'absolute';
-                bEl.style.left = (arbol.x - 10 + (bolita.x / 5)) + '%'; 
-                bEl.style.top = (arbol.y - 20 + (bolita.y / 5)) + '%';
-                
-                bEl.innerHTML = `<span>${bolita.valor}</span><small>kg</small>`;
-                
-                bEl.onclick = (e) => {
-                    e.stopPropagation();
-                    recolectarBolita(arbol.id, bolita.id);
-                };
-                
-                garden.appendChild(bEl);
-                arbol.bubbleEls.push(bEl); // Asociar la burbuja con su árbol
-            });
-        }
+        // --- CICLO DE BOLITAS TIPO LUNA ---
+        const cycleMs = 8 * 60 * 60 * 1000;
+        const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
+        const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
 
-        // --- VISUALIZACIÓN DE CICLO (LLENADO SIMULTÁNEO) ---
-        // Mostrar las 3 burbujas llenándose si hay espacio para el siguiente ciclo
-        if ((arbol.bolitasActivas ? arbol.bolitasActivas.length : 0) <= 6) {
-             const ochoHorasEnMs = 8 * 60 * 60 * 1000;
-             const tiempoActual = Date.now() - arbol.ultimaCosecha;
-             // Calcular porcentaje (0% a 99%)
-             const porcentaje = Math.min(99, Math.floor((tiempoActual / ochoHorasEnMs) * 100));
-             
-             // Mostrar las 3 burbujas cargando a la vez
-             for (let i = 0; i < 3; i++) {
-                 const pos = BUBBLE_POSITIONS[i];
-                 const bFill = document.createElement('div');
-                 bFill.className = 'micro-bubble filling';
-                 bFill.style.position = 'absolute';
-                 bFill.style.left = (arbol.x - 10 + (pos.x / 5)) + '%'; 
-                 bFill.style.top = (arbol.y - 20 + (pos.y / 5)) + '%';
-                 bFill.innerHTML = `<small>${porcentaje}%</small>`;
-                 garden.appendChild(bFill);
-                 arbol.bubbleEls.push(bFill); // Asociar la burbuja de carga con su árbol
-             }
+        for (let i = 0; i < 3; i++) {
+            const pos = BUBBLE_POSITIONS[i];
+            const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
+            const bEl = document.createElement('div');
+            const x = (arbol.x - 10 + (pos.x / 5));
+            const y = (arbol.y - 20 + (pos.y / 5));
+
+            bEl.style.position = 'absolute';
+            bEl.style.left = x + '%';
+            bEl.style.top = y + '%';
+
+            if (readyBubble) {
+                bEl.className = 'micro-bubble ready';
+                bEl.style.setProperty('--progress', '100%');
+                bEl.innerHTML = `<span>${readyBubble.valor.toFixed(2)}</span><small>kg</small>`;
+                bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, readyBubble.id); };
+            } else {
+                bEl.className = 'micro-bubble filling';
+                bEl.style.setProperty('--progress', `${porcentaje}%`);
+                bEl.innerHTML = `<span>${porcentaje}%</span><small>carga</small>`;
+                bEl.onclick = (e) => e.stopPropagation();
+            }
+
+            garden.appendChild(bEl);
+            arbol.bubbleEls.push(bEl);
         }
     });
 

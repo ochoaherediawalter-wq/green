@@ -13,6 +13,16 @@
 .tree-bubble.ready { background: linear-gradient(135deg, #a8d544 0%, #8bc34a 100%); color:#000; }
 .tree-bubble small { display:block; font-size:9px; }
 
+.micro-bubble { position:absolute; width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:12px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease;
+    background: rgba(255,255,255,0.26); }
+.micro-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(0,0,0,0.35); }
+.micro-bubble.ready { background: linear-gradient(145deg,#c9e6a8,#9ccc65); border-color:#4caf50; color:#174a1c; cursor:pointer; }
+.micro-bubble.ready::before, .micro-bubble.filling::before { content:''; position:absolute; inset:0; border-radius:50%; z-index:0; opacity:0.7; }
+.micro-bubble.filling::before { background: conic-gradient(#66bb6a var(--progress,0%), rgba(255,255,255,0.30) 0deg); }
+.micro-bubble.ready::before { background: conic-gradient(#4caf50 0%, #4caf50 100%, rgba(255,255,255,0.3) 0%); }
+.micro-bubble span, .micro-bubble small { position: relative; z-index:1; }
+.micro-bubble small { font-size:10px; }
+
 /* Nuevo sistema de navegación de árboles con flechas laterales */
 .side-nav-arrow {
     position: absolute;
