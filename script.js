@@ -423,8 +423,8 @@ function recolectarBolita(arbolId, bolitaId) {
             .micro-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(0,0,0,0.35); }
             .micro-bubble.ready { background: linear-gradient(145deg,#c9e6a8,#9ccc65); border-color:#4caf50; color:#174a1c; cursor:pointer; }
             .micro-bubble.ready::before, .micro-bubble.filling::before { content:''; position:absolute; inset:0; border-radius:50%; z-index:0; opacity:0.7; }
-            .micro-bubble.filling::before { background: conic-gradient(#66bb6a var(--progress,0%), rgba(255,255,255,0.30) 0deg); }
-            .micro-bubble.ready::before { background: conic-gradient(#4caf50 0%, #4caf50 100%, rgba(255,255,255,0.3) 0%); }
+            .micro-bubble.filling::before { background: linear-gradient(to top, #4caf50 var(--progress, 0%), rgba(255,255,255,0.1) var(--progress, 0%)); }
+            .micro-bubble.ready::before { background: #4caf50; }
             .micro-bubble span, .micro-bubble small { position: relative; z-index:1; }
             .micro-bubble small { font-size:10px; }
             .tree-nav { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 15px; background: rgba(0,0,0,0.25); padding: 10px 20px; border-radius: 25px; z-index: 100; backdrop-filter: blur(8px); }
