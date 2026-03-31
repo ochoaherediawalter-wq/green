@@ -1534,7 +1534,7 @@ function recolectarBolita(arbolId, bolitaId) {
         const btnShare = document.getElementById('btn-share');
         if (btnCopy) btnCopy.onclick = async () => { try { await navigator.clipboard.writeText(link); alert('Enlace copiado'); } catch { alert('No se pudo copiar'); } };
         if (btnShare) btnShare.onclick = async () => {
-            if (navigator.share) { try { await navigator.share({ title: 'Únete a Green Home', text: 'Planta árboles y gana CO₂', url: link }); } catch {} }
+            if (navigator.share) { try { await navigator.share({ title: 'Únete a Green Home Mundial', text: 'Planta árboles y gana CO₂', url: link }); } catch {} }
             else { try { await navigator.clipboard.writeText(link); alert('Compartir no soportado. Enlace copiado.'); } catch { alert('No se pudo compartir'); } }
         };
         // Métricas y lista (preferir las del usuario conectado)
@@ -1722,7 +1722,7 @@ function recolectarBolita(arbolId, bolitaId) {
             authOverlay.className = 'auth-container';
             authOverlay.innerHTML = `
                 <div class="auth-card">
-                    <div class="auth-brand">🌿 Green Home</div>
+                    <div class="auth-brand">🌿 Green Home Mundial</div>
                     <form id="login-form" class="auth-form">
                         <h3 class="auth-title">Iniciar Sesión</h3>
                         <div id="login-error" class="error-text" style="display:none; margin-bottom:10px;"></div>
