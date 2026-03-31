@@ -1486,7 +1486,7 @@ function recolectarBolita(arbolId, bolitaId) {
         const overlay = document.createElement('div'); overlay.id = 'ref-overlay'; overlay.className = 'ref-overlay';
         overlay.innerHTML = `
             <div class="ref-window">
-                <div class="ref-header">🤝 Programa de Referidos Green <button class="ref-close" onclick="toggleReferidos()">✕ Cerrar</button></div>
+                <div class="ref-header">🤝 Programa de Referidos Green Home Mundial <button class="ref-close" onclick="toggleReferidos()">✕ Cerrar</button></div>
                 <div class="ref-section">
                     <div class="ref-banner">🌱 ¡Gana 15% de comisión por cada referido! Cuando tus amigos Recarguen, recibes automáticamente el 15%.</div>
                     <div class="ref-card">
