@@ -9,11 +9,11 @@
 .nav-item .nav-label { color: #fff; font-size: 10px; opacity: 0.9; line-height: 1; }
 .nav-emoji { font-size: 22px; line-height: 1; }
 .inventory-item .item-img.small { width: 40px; height: 40px; }
-.tree-bubble { position:absolute; width:66px; height:66px; border-radius:50%; background:#e8f5e9; border:3px solid #7cb342; color:#111; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:bold; font-size:11px; z-index:20; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.tree-bubble { position:absolute; width:50px; height:50px; border-radius:50%; background:#e8f5e9; border:3px solid #7cb342; color:#111; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:bold; font-size:10px; z-index:20; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
 .tree-bubble.ready { background: linear-gradient(135deg, #a8d544 0%, #8bc34a 100%); color:#000; }
 .tree-bubble small { display:block; font-size:9px; }
 
-.micro-bubble { position:absolute; width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:12px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease;
+.micro-bubble { position:absolute; width:50px; height:50px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:11px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease;
     background: rgba(255,255,255,0.26); }
 .micro-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(0,0,0,0.35); }
 .micro-bubble.ready { background: linear-gradient(145deg,#c9e6a8,#9ccc65); border-color:#4caf50; color:#174a1c; cursor:pointer; }
@@ -209,10 +209,11 @@ html, body {
 /* ================= STATS ================= */
 .app-brand {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    padding: 15px;
-    font-size: 20px;
+    padding: 12px 15px;
+    padding-right: 110px; /* Espacio reservado para el botón de cerrar sesión */
+    font-size: 13px;
     font-weight: bold;
     color: white;
     text-shadow: 0 2px 4px rgba(0,0,0,0.5);
