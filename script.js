@@ -312,9 +312,9 @@
 const BUBBLE_DISTRIBUTION = [0.25, 0.25, 0.50]; 
 // Posiciones fijas para las 3 burbujas del ciclo (relativas al árbol 0-100)
 const BUBBLE_POSITIONS = [
-    { x: 20, y: 60 }, // Bola 1 (25%) - Izquierda Abajo
-    { x: 80, y: 60 }, // Bola 2 (25%) - Derecha Abajo
-    { x: 50, y: 20 }  // Bola 3 (50%) - Arriba Centro
+    { x: 15, y: 10 }, // Arriba Izquierda
+    { x: 85, y: 10 }, // Arriba Derecha
+    { x: 50, y: -15 } // Centro superior (más alto)
 ];
 
 function actualizarProduccionArbol(arbol) {
@@ -1018,7 +1018,7 @@ function recolectarBolita(arbolId, bolitaId) {
                 const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
                 const bEl = document.createElement('div');
                 const x = (arbol.x - 10 + (pos.x / 5));
-                const y = (arbol.y - 20 + (pos.y / 5));
+                const y = (arbol.y - 35 + (pos.y / 5));
 
                 bEl.style.position = 'absolute';
                 bEl.style.left = x + '%';
@@ -1150,7 +1150,7 @@ function recolectarBolita(arbolId, bolitaId) {
             const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
             const bEl = document.createElement('div');
             const x = (arbol.x - 10 + (pos.x / 5));
-            const y = (arbol.y - 20 + (pos.y / 5));
+            const y = (arbol.y - 35 + (pos.y / 5));
 
             bEl.style.position = 'absolute';
             bEl.style.left = x + '%';
