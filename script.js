@@ -548,14 +548,14 @@ function recolectarBolita(arbolId, bolitaId) {
             /* Logout control (posicionado sobre la cabecera, lado derecho alineado con el título) */
             #logout-control {
                 position: absolute;
-                top: 8px;
-                right: 12px;
+                top: 6px;
+                right: 10px;
                 background: #c62828;
                 color: #fff;
-                padding: 6px 10px;
+                padding: 4px 8px;
                 border-radius: 12px;
                 font-weight: 700;
-                font-size: 12px;
+                font-size: 11px;
                 cursor: pointer;
                 display: flex;
                 align-items: center;

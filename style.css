@@ -13,7 +13,7 @@
 .tree-bubble.ready { background: linear-gradient(135deg, #a8d544 0%, #8bc34a 100%); color:#000; }
 .tree-bubble small { display:block; font-size:9px; }
 
-.micro-bubble { position:absolute; width:50px; height:50px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:11px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease;
+.micro-bubble { position:absolute; width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,0.75); z-index:25; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-weight:800; font-size:10px; color:#1b5e20; box-shadow:0 5px 14px rgba(0,0,0,0.25); backdrop-filter:blur(4px); cursor:default; transition:transform 0.2s ease, box-shadow 0.2s ease;
     background: rgba(255,255,255,0.26); }
 .micro-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(0,0,0,0.35); }
 .micro-bubble.ready { background: linear-gradient(145deg,#c9e6a8,#9ccc65); border-color:#4caf50; color:#174a1c; cursor:pointer; }
@@ -154,16 +154,23 @@ body.modal-open #game-container { filter: blur(0.6px) brightness(0.98); pointer-
 .btn-reject { background:#eee; color:#444; border:1px solid #ddd; padding:8px 10px; border-radius:8px; cursor:pointer; }
 .admin-tools { display:flex; gap:8px; margin-bottom:12px; }
 #logout-control {
-    background: rgba(200, 40, 40, 0.8);
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: rgba(200, 40, 40, 0.9);
     color: #fff;
-    padding: 5px 10px;
-    border-radius: 15px;
-    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 700;
     font-size: 11px;
     cursor: pointer;
     z-index: 2002;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     backdrop-filter: blur(4px);
+}
+
+.app-brand {
+    padding-right: 150px; /* espacio extra para botón Cerrar sesión */
 }
 
 /* ===== Admin-send modal option styles (ensure available) ===== */
@@ -435,13 +442,13 @@ html, body {
 /* Estilo para las 3 burbujas pequeñas */
 .micro-bubble {
     position: absolute;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     background: radial-gradient(circle at 30% 30%, rgba(168, 213, 68, 0.85), rgba(104, 159, 56, 0.85));
     border: 2px solid rgba(255, 255, 255, 0.75);
     border-radius: 50%;
     color: #000;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: bold;
     display: flex;
     align-items: center;
