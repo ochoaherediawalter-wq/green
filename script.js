@@ -1009,34 +1009,53 @@ function recolectarBolita(arbolId, bolitaId) {
         existing.forEach(b => b.remove());
 
         inventario.forEach(arbol => {
-            const cycleMs = 8 * 60 * 60 * 1000;
-            const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
-            const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
-
-            for (let i = 0; i < 3; i++) {
-                const pos = BUBBLE_POSITIONS[i];
-                const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
+            // Mostrar todas las bolitas activas
+            const boletasActivas = arbol.bolitasActivas || [];
+            boletasActivas.forEach((bolita, idx) => {
                 const bEl = document.createElement('div');
-                const x = (arbol.x - 10 + (pos.x / 5));
-                const y = (arbol.y - 35 + (pos.y / 5));
+                // Distribuir visualmente alrededor de la posición de cada slot
+                const slotBase = BUBBLE_POSITIONS[bolita.slot];
+                const offsetAngle = (idx / boletasActivas.length) * Math.PI * 2;
+                const offsetRadius = 8;
+                const offsetX = Math.cos(offsetAngle) * offsetRadius;
+                const offsetY = Math.sin(offsetAngle) * offsetRadius;
+                
+                const x = (arbol.x - 10 + (slotBase.x / 5) + offsetX);
+                const y = (arbol.y - 35 + (slotBase.y / 5) + offsetY);
 
                 bEl.style.position = 'absolute';
                 bEl.style.left = x + '%';
                 bEl.style.top = y + '%';
+                bEl.className = 'micro-bubble ready';
+                bEl.style.setProperty('--progress', '100%');
+                bEl.innerHTML = `<span>${bolita.valor.toFixed(2)}</span><small>kg</small>`;
+                bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, bolita.id); };
 
-                if (readyBubble) {
-                    bEl.className = 'micro-bubble ready';
-                    bEl.style.setProperty('--progress', '100%');
-                    bEl.innerHTML = `<span>${readyBubble.valor.toFixed(2)}</span><small>kg</small>`;
-                    bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, readyBubble.id); };
-                } else {
+                garden.appendChild(bEl);
+            });
+
+            // Mostrar slots "en carga" solo si NO hay bolitas activas
+            if (boletasActivas.length === 0) {
+                const cycleMs = 8 * 60 * 60 * 1000;
+                const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
+                const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
+
+                for (let i = 0; i < 3; i++) {
+                    const pos = BUBBLE_POSITIONS[i];
+                    const bEl = document.createElement('div');
+                    const x = (arbol.x - 10 + (pos.x / 5));
+                    const y = (arbol.y - 35 + (pos.y / 5));
+
+                    bEl.style.position = 'absolute';
+                    bEl.style.left = x + '%';
+                    bEl.style.top = y + '%';
                     bEl.className = 'micro-bubble filling';
                     bEl.style.setProperty('--progress', `${porcentaje}%`);
                     bEl.innerHTML = `<span>${porcentaje}%</span><small>carga</small>`;
                     bEl.onclick = (e) => e.stopPropagation();
-                }
 
-                garden.appendChild(bEl);
+                    garden.appendChild(bEl);
+                }
             }
         });
     }
@@ -1137,39 +1156,58 @@ function recolectarBolita(arbolId, bolitaId) {
         }
         garden.appendChild(img);
 
-        // --- FIX: Asociar burbujas con su árbol para la navegación ---
+        // --- FIX: Mostrar TODAS las bolitas acumuladas ---
         arbol.bubbleEls = []; // Limpiar y preparar para asociar los nuevos elementos DOM
 
-        // --- CICLO DE BOLITAS TIPO LUNA ---
-        const cycleMs = 8 * 60 * 60 * 1000;
-        const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
-        const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
-
-        for (let i = 0; i < 3; i++) {
-            const pos = BUBBLE_POSITIONS[i];
-            const readyBubble = (arbol.bolitasActivas || []).find(b => b.slot === i);
+        // Mostrar todas las bolitas activas (listas para cosechar)
+        const boletasActivas = arbol.bolitasActivas || [];
+        boletasActivas.forEach((bolita, idx) => {
             const bEl = document.createElement('div');
-            const x = (arbol.x - 10 + (pos.x / 5));
-            const y = (arbol.y - 35 + (pos.y / 5));
+            // Distribuir visualmente alrededor de la posición de cada slot para evitar superposición
+            const slotBase = BUBBLE_POSITIONS[bolita.slot];
+            const offsetAngle = (idx / boletasActivas.length) * Math.PI * 2; // Distribuir circularmente
+            const offsetRadius = 8; // Radio de distribución en %
+            const offsetX = Math.cos(offsetAngle) * offsetRadius;
+            const offsetY = Math.sin(offsetAngle) * offsetRadius;
+            
+            const x = (arbol.x - 10 + (slotBase.x / 5) + offsetX);
+            const y = (arbol.y - 35 + (slotBase.y / 5) + offsetY);
 
             bEl.style.position = 'absolute';
             bEl.style.left = x + '%';
             bEl.style.top = y + '%';
+            bEl.className = 'micro-bubble ready';
+            bEl.style.setProperty('--progress', '100%');
+            bEl.innerHTML = `<span>${bolita.valor.toFixed(2)}</span><small>kg</small>`;
+            bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, bolita.id); };
 
-            if (readyBubble) {
-                bEl.className = 'micro-bubble ready';
-                bEl.style.setProperty('--progress', '100%');
-                bEl.innerHTML = `<span>${readyBubble.valor.toFixed(2)}</span><small>kg</small>`;
-                bEl.onclick = (e) => { e.stopPropagation(); recolectarBolita(arbol.id, readyBubble.id); };
-            } else {
+            garden.appendChild(bEl);
+            arbol.bubbleEls.push(bEl);
+        });
+
+        // Mostrar slots "en carga" solo si NO hay bolitas activas
+        if (boletasActivas.length === 0) {
+            const cycleMs = 8 * 60 * 60 * 1000;
+            const elapsed = Date.now() - (arbol.ultimaCosecha || Date.now());
+            const porcentaje = Math.min(100, Math.floor((elapsed / cycleMs) * 100));
+
+            for (let i = 0; i < 3; i++) {
+                const pos = BUBBLE_POSITIONS[i];
+                const bEl = document.createElement('div');
+                const x = (arbol.x - 10 + (pos.x / 5));
+                const y = (arbol.y - 35 + (pos.y / 5));
+
+                bEl.style.position = 'absolute';
+                bEl.style.left = x + '%';
+                bEl.style.top = y + '%';
                 bEl.className = 'micro-bubble filling';
                 bEl.style.setProperty('--progress', `${porcentaje}%`);
                 bEl.innerHTML = `<span>${porcentaje}%</span><small>carga</small>`;
                 bEl.onclick = (e) => e.stopPropagation();
-            }
 
-            garden.appendChild(bEl);
-            arbol.bubbleEls.push(bEl);
+                garden.appendChild(bEl);
+                arbol.bubbleEls.push(bEl);
+            }
         }
     });
 
